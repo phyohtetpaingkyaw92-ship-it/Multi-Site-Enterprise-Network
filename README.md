@@ -16,7 +16,7 @@ This project simulates a resilient, dual-site enterprise network connecting a **
 
 | Building 1 — Headquarters (`R1`, `DSW1`–`DSW2`) | Building 2 — Branch Office (`R2`, `DSW3`–`DSW4`) |
 | :---: | :---: |
-| ![Building 1 HQ](images/building1-hq.png) | ![Building 2 Branch](images/building2-branch.png) |
+| ![Building 1 HQ](images/Building1-hq.png) | ![Building 2 Branch](images/Building2-branch.png) |
 
 ### Hardware Breakdown
 * **WAN Edge Layer:** 2x Cisco 2911 ISR Routers (`R1` at HQ, `R2` at Branch) connected via `Serial0/0/0` (`10.10.10.0/30`, DCE clock rate `64000`).
@@ -73,17 +73,39 @@ This project simulates a resilient, dual-site enterprise network connecting a **
 ### 5.1 HSRP Active/Standby Verification (`show standby brief`)
 Confirmed `DSW1` and `DSW3` hold the `Active` state with `P` (Preempt) enabled across all 6 VLAN groups, while `DSW2` and `DSW4` remain in `Standby`.
 
-![HSRP Verification](images/verification-hsrp.png)
+| `DSW1` (HQ Active) | `DSW2` (HQ Standby) |
+| :---: | :---: |
+| ![HSRP DSW1](images/verification-hsrp-DSW1.png) | ![HSRP DSW2](images/verification-hsrp-DSW2.png) |
+
+| `DSW3` (Branch Active) | `DSW4` (Branch Standby) |
+| :---: | :---: |
+| ![HSRP DSW3](images/verification-hsrp-DSW3.png) | ![HSRP DSW4](images/verification-hsrp-DSW4.png) |
 
 ### 5.2 OSPF Neighbor Adjacencies (`show ip ospf neighbor`)
-Verified `FULL` neighbor relationships across all `/30` point-to-point links and end-to-end route propagation in `show ip route`.
+Verified `FULL` neighbor relationships across all `/30` point-to-point links on both edge routers (`R1`, `R2`) and all four distribution switches (`DSW1`–`DSW4`).
 
-![OSPF Verification](images/verification-ospf.png)
+| `R1` (HQ Edge Router) | `R2` (Branch Edge Router) |
+| :---: | :---: |
+| ![OSPF R1](images/verification-ospf-R1.png) | ![OSPF R2](images/verification-ospf-R2.png) |
 
-### 5.3 Cross-Site Reachability (`ping` & `tracert`)
-Validated cross-building traffic from Building 1 (`192.168.10.10`) to Building 2 (`192.168.60.10`), confirming traffic traverses `DSW1` → `R1` → `R2` → `DSW3` and automatically fails over to `DSW2` when `DSW1` uplinks are shut down.
+| `DSW1` (HQ Distribution 1) | `DSW2` (HQ Distribution 2) |
+| :---: | :---: |
+| ![OSPF DSW1](images/verification-ospf-DSW1.png) | ![OSPF DSW2](images/verification-ospf-DSW2.png) |
 
-![Ping and Traceroute Verification](images/verification-ping-tracert.png)
+| `DSW3` (Branch Distribution 1) | `DSW4` (Branch Distribution 2) |
+| :---: | :---: |
+| ![OSPF DSW3](images/verification-ospf-DSW3.png) | ![OSPF DSW4](images/verification-ospf-DSW4.png) |
+
+### 5.3 Cross-Site Reachability & Failover (`ping` & `tracert`)
+Validated cross-building traffic across departments and confirmed automatic failover when primary distribution uplinks are shut down.
+
+| Cross-Site Ping Test 1 | Cross-Site Ping Test 2 |
+| :---: | :---: |
+| ![Ping Test 1](images/verification-ping.png) | ![Ping Test 2](images/verification-ping2.png) |
+
+| End-to-End Traceroute Path |
+| :---: |
+| ![Traceroute Verification](images/verification-traceroute.png) |
 
 ---
 
